@@ -1,7 +1,0 @@
-{
-  "require": {
-    "monolog/monolog": "^2.0",
-    "amenadiel/jpgraph": "4",
-    "scheb/yahoo-finance-api": "^4.8"
-  }
-}
