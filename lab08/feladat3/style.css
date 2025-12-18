@@ -1,0 +1,260 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+}
+
+.login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login > div {
+    background: white;
+    padding: 30px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: 300px;
+}
+
+.login h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.login input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    font-family: Arial, sans-serif;
+}
+
+.login input[type="submit"] {
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.login input[type="submit"]:hover {
+    background: #45a049;
+}
+
+.error {
+    color: red;
+    text-align: center;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #ffebee;
+    border-radius: 3px;
+}
+
+.info {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.header {
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+nav {
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+nav h3 {
+    margin-bottom: 15px;
+}
+
+nav a {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #4CAF50;
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    margin: 5px;
+    transition: background 0.3s;
+}
+
+nav a:hover {
+    background: #45a049;
+}
+
+.content {
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.role-badge {
+    display: inline-block;
+    background: #2196F3;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.permissions-list {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 3px;
+    margin-top: 15px;
+}
+
+.permission-item {
+    padding: 8px;
+    margin: 5px 0;
+    background: white;
+    border-left: 4px solid #4CAF50;
+}
+
+.permission-name {
+    font-weight: bold;
+}
+
+a {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #4CAF50;
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    margin: 5px 10px 5px 0;
+    transition: background 0.3s;
+}
+
+a:hover {
+    background: #45a049;
+}
+
+a.logout {
+    background: #f44336;
+}
+
+a.logout:hover {
+    background: #da190b;
+}
+
+form {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+form input, form textarea, form select, form button {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    font-family: Arial, sans-serif;
+}
+
+form button {
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+form button:hover {
+    background: #45a049;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th {
+    background: #f0f0f0;
+    padding: 12px;
+    text-align: left;
+    border-bottom: 2px solid #ddd;
+}
+
+table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+table tr:hover {
+    background: #f9f9f9;
+}
+
+table form {
+    display: flex;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+table form select, table form button {
+    width: auto;
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.post {
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 3px;
+    background: #f9f9f9;
+}
+
+.post h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.post small {
+    display: block;
+    color: #666;
+    margin-top: 10px;
+}
+
+.message {
+    background: #d4edda;
+    color: #155724;
+    padding: 12px;
+    border-radius: 3px;
+    margin: 10px 0;
+}
