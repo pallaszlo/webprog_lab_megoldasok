@@ -1,163 +1,125 @@
 <?php
+// Bevásárlókosár munkamenettel - MEGOLDÁS
+// (tanári megoldás)
+
 session_start();
+require_once 'products.php';    // $products tömb - kész
+require_once 'functions.php';   // kosár-függvények
 
-// ===== ADATOK =====
-$products = [
-    1 => ['name' => 'Laptop', 'price' => 250000],
-    2 => ['name' => 'Egér', 'price' => 5000],
-    3 => ['name' => 'Billentyűzet', 'price' => 15000],
-    4 => ['name' => 'Monitor', 'price' => 80000],
-    5 => ['name' => 'Fejhallgató', 'price' => 12000]
-];
-
-// ===== FÜGGVÉNYEK =====
-function addToCart($productId, $productData) {
-    if (!isset($_SESSION['cart'])) {
-        $_SESSION['cart'] = [];
-    }
-
-    if (isset($_SESSION['cart'][$productId])) {
-        $_SESSION['cart'][$productId]['quantity']++;
-    } else {
-        $_SESSION['cart'][$productId] = [
-            'name' => $productData['name'],
-            'price' => $productData['price'],
-            'quantity' => 1
-        ];
-    }
-}
-
-function removeFromCart($productId) {
-    if (isset($_SESSION['cart'][$productId])) {
-        unset($_SESSION['cart'][$productId]);
-    }
-}
-
-function getCartTotal() {
-    $total = 0;
-    if (isset($_SESSION['cart'])) {
-        foreach ($_SESSION['cart'] as $item) {
-            $total += $item['price'] * $item['quantity'];
-        }
-    }
-    return $total;
-}
-
-function getCartItemCount() {
-    $count = 0;
-    if (isset($_SESSION['cart'])) {
-        foreach ($_SESSION['cart'] as $item) {
-            $count += $item['quantity'];
-        }
-    }
-    return $count;
-}
-
-// ===== FORM FELDOLGOZÁS =====
+// ---------------------------------------------------------------
+// Műveletek feldolgozása (POST). Minden gomb 'action' névvel küld értéket:
+//   add / increase / decrease / remove / clear
+// A termék azonosítója a 'product_id' rejtett mezőben érkezik.
+// ---------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['add_to_cart'])) {
-        $product_id = (int)$_POST['product_id'];
-        if (isset($products[$product_id])) {
-            addToCart($product_id, $products[$product_id]);
-        }
-    } elseif (isset($_POST['remove'])) {
-        $product_id = (int)$_POST['product_id'];
-        removeFromCart($product_id);
-    } elseif (isset($_POST['clear_cart'])) {
-        $_SESSION['cart'] = [];
+    $action = $_POST['action'] ?? '';
+    $productId = (int)($_POST['product_id'] ?? 0);
+
+    switch ($action) {
+        case 'add':
+            if (isset($products[$productId])) {
+                addToCart($productId, $products[$productId]);
+            }
+            break;
+
+        case 'increase':
+            changeQuantity($productId, 1);
+            break;
+
+        case 'decrease':
+            changeQuantity($productId, -1);
+            break;
+
+        case 'remove':
+            removeFromCart($productId);
+            break;
+
+        case 'clear':
+            $_SESSION['cart'] = [];
+            break;
     }
 
+    // Átirányítás (Post/Redirect/Get): frissítéskor (F5) így nem megy el még egyszer a POST kérés,
+    // vagyis nem kerül kétszer a kosárba ugyanaz a termék.
     header('Location: index.php');
     exit;
 }
 
-// ===== ADATOK ELŐKÉSZÍTÉSE =====
+// Megjelenítéshez szükséges adatok
 $cart = $_SESSION['cart'] ?? [];
-$cart_total = getCartTotal();
-$cart_count = getCartItemCount();
+$cartTotal = getCartTotal();
+$cartCount = getCartItemCount();
 ?>
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <title>Bevásárlókosár - Munkamenet</title>
+    <title>Bevásárlókosár</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 20px;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin: 20px 0;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #f0f0f0;
-        }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 10px; }
+        table { border-collapse: collapse; width: 100%; margin: 10px 0 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f0f0f0; }
+        form { display: inline; }
+        .badge { background: #1565c0; color: #fff; border-radius: 12px; padding: 2px 10px; font-size: 0.8em; }
     </style>
 </head>
 <body>
-<h1>Bevásárlókosár - Munkamenet</h1>
+<h1>Webshop</h1>
 
 <h2>Termékek</h2>
 <table>
-    <tr>
-        <th>Termék</th>
-        <th>Ár (Ft)</th>
-        <th>Akció</th>
-    </tr>
+    <tr><th>Termék</th><th>Ár (Ft)</th><th></th></tr>
     <?php foreach ($products as $id => $product): ?>
         <tr>
-            <td><?= $product['name'] ?></td>
+            <td><?= htmlspecialchars($product['name']) ?></td>
             <td><?= number_format($product['price'], 0, ',', ' ') ?></td>
             <td>
-                <form method="POST" style="display: inline;">
+                <form method="POST">
                     <input type="hidden" name="product_id" value="<?= $id ?>">
-                    <button type="submit" name="add_to_cart">Kosárba</button>
+                    <button type="submit" name="action" value="add">Kosárba</button>
                 </form>
             </td>
         </tr>
     <?php endforeach; ?>
 </table>
 
-<h2>Kosár (<?= $cart_count ?> tétel)</h2>
+<h2>Kosár <span class="badge"><?= $cartCount ?> tétel</span></h2>
 
 <?php if (empty($cart)): ?>
     <p>A kosár üres.</p>
 <?php else: ?>
     <table>
-        <tr>
-            <th>Termék</th>
-            <th>Ár (Ft)</th>
-            <th>Mennyiség</th>
-            <th>Összesen (Ft)</th>
-            <th>Akció</th>
-        </tr>
-        <?php foreach ($cart as $product_id => $item): ?>
+        <tr><th>Termék</th><th>Ár (Ft)</th><th>Mennyiség</th><th>Összesen (Ft)</th><th></th></tr>
+        <?php foreach ($cart as $id => $item): ?>
             <tr>
                 <td><?= htmlspecialchars($item['name']) ?></td>
                 <td><?= number_format($item['price'], 0, ',', ' ') ?></td>
-                <td><?= $item['quantity'] ?></td>
+                <td>
+                    <form method="POST">
+                        <input type="hidden" name="product_id" value="<?= $id ?>">
+                        <button type="submit" name="action" value="decrease">−</button>
+                        <?= $item['quantity'] ?>
+                        <button type="submit" name="action" value="increase">+</button>
+                    </form>
+                </td>
                 <td><?= number_format($item['price'] * $item['quantity'], 0, ',', ' ') ?></td>
                 <td>
-                    <form method="POST" style="display: inline;">
-                        <input type="hidden" name="product_id" value="<?= $product_id ?>">
-                        <button type="submit" name="remove">Törlés</button>
+                    <form method="POST">
+                        <input type="hidden" name="product_id" value="<?= $id ?>">
+                        <button type="submit" name="action" value="remove">Törlés</button>
                     </form>
                 </td>
             </tr>
         <?php endforeach; ?>
+        <tr>
+            <th colspan="3">Végösszeg</th>
+            <th colspan="2"><?= number_format($cartTotal, 0, ',', ' ') ?> Ft</th>
+        </tr>
     </table>
 
-    <p><strong>Végösszeg: <?= number_format($cart_total, 0, ',', ' ') ?> Ft</strong></p>
-
     <form method="POST">
-        <button type="submit" name="clear_cart">Kosár ürítése</button>
+        <button type="submit" name="action" value="clear">Kosár ürítése</button>
     </form>
 <?php endif; ?>
 </body>

@@ -1,0 +1,2 @@
+# Az Apache egyes beállításoknál nem adja át a PHP-nak az Authorization fejlécet; ez átadja.
+SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1

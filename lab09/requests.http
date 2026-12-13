@@ -1,0 +1,76 @@
+### PhpStorm HTTP-kliens: a kérések mellett a zöld nyílra kattintva futtathatók.
+### Az alap URL-t igazítsd a saját mappádhoz (htdocs vagy www alatti útvonal).
+
+@base = http://localhost/webproglabs/lab09/megoldas/api
+
+# ===== Alapműveletek, token nélkül (A és B rész) =====
+
+### 1. Összes hallgató
+GET {{base}}/students.php
+
+### 2. Szűrés és rendezés
+GET {{base}}/students.php?major=Marketing&sort=gpa&order=desc
+
+### 3. Egy hallgató (200)
+GET {{base}}/students.php/1
+
+### 4. Nem létező hallgató (404)
+GET {{base}}/students.php/999
+
+# Az 5-8. kérés addig működik, amíg a requireToken() nincs megírva (C rész), utána 401.
+
+### 5. Új hallgató token nélkül (201, requireToken után 401)
+POST {{base}}/students.php
+Content-Type: application/json
+
+{"name": "Teszt Elek", "major": "Marketing", "gpa": 8.5, "enrollment_year": 2025}
+
+### 6. Érvénytelen adatok (422, requireToken után 401)
+POST {{base}}/students.php
+Content-Type: application/json
+
+{"name": "", "major": "Biológia", "gpa": 11, "enrollment_year": 1999}
+
+### 7. Módosítás (200, requireToken után 401) - írd át az azonosítót az 5. kérés válaszából
+PUT {{base}}/students.php/8
+Content-Type: application/json
+
+{"name": "Teszt Elek", "major": "Marketing", "gpa": 9.0, "enrollment_year": 2025}
+
+### 8. Törlés (204, requireToken után 401) - írd át az azonosítót az 5. kérés válaszából
+DELETE {{base}}/students.php/8
+
+# ===== Token (C rész) =====
+# Ezeket a requireToken() megírása után futtasd, sorban.
+
+### 9. Új hallgató token nélkül (401)
+POST {{base}}/students.php
+Content-Type: application/json
+
+{"name": "Teszt Elek", "major": "Marketing", "gpa": 8.5, "enrollment_year": 2025}
+
+### 10. Bejelentkezés: a token elmentődik a {{token}} változóba
+POST {{base}}/login.php
+Content-Type: application/json
+
+{"username": "test", "password": "test"}
+
+> {% client.global.set("token", response.body.token); %}
+
+### 11. Új hallgató tokennel (201)
+POST {{base}}/students.php
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "Teszt Elek", "major": "Marketing", "gpa": 8.5, "enrollment_year": 2025}
+
+### 12. Törlés tokennel (204) - írd át az azonosítót a 11. kérés válaszából
+DELETE {{base}}/students.php/8
+Authorization: Bearer {{token}}
+
+### 13. Szorgalmi: részleges módosítás (200) - írd át az azonosítót egy létező hallgatóéra
+PATCH {{base}}/students.php/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"gpa": 9.5}

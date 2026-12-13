@@ -1,59 +1,67 @@
 <?php
-// Feladat 5: Jelölőnégyzetek feldolgozása
+// Feladat 5: Számológép
 ?>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Épületek hozzáférése</title>
+    <title>Számológép</title>
     <meta charset="utf-8">
 </head>
 <body>
-    <h2>Épület hozzáférés és kerekesszék igény</h2>
+    <h2>Számológép</h2>
 
     <?php
-    if (isset($_POST['formSubmit'])) {
-        echo "<h3>Kijelölt épületek:</h3>";
+    if (isset($_POST['elkuld'])) {
+        if (isset($_POST['szam1']) && isset($_POST['szam2']) && isset($_POST['muv'])) {
+            $szam1 = floatval($_POST['szam1']);
+            $szam2 = floatval($_POST['szam2']);
+            $muv = htmlspecialchars($_POST['muv'], ENT_QUOTES, 'UTF-8');
 
-        if (isset($_POST['formDoor']) && count($_POST['formDoor']) > 0) {
-            echo "<ul>";
-            foreach ($_POST['formDoor'] as $door) {
-                $door = htmlspecialchars($door, ENT_QUOTES, 'UTF-8');
-                $labels = [
-                    'A' => 'Acorn Building',
-                    'B' => 'Brown Hall',
-                    'C' => 'Carnegie Complex',
-                    'D' => 'Drake Commons',
-                    'E' => 'Elliot House'
-                ];
-                echo "<li>" . ($labels[$door] ?? $door) . "</li>";
+            $eredmeny = null;
+            $hiba = false;
+
+            switch ($muv) {
+                case '+':
+                    $eredmeny = $szam1 + $szam2;
+                    break;
+                case '-':
+                    $eredmeny = $szam1 - $szam2;
+                    break;
+                case '*':
+                    $eredmeny = $szam1 * $szam2;
+                    break;
+                case '/':
+                    if ($szam2 == 0) {
+                        echo "<p style='color:red;'><strong>Hiba:</strong> Nullával nem lehet osztani!</p>";
+                        $hiba = true;
+                    } else {
+                        $eredmeny = $szam1 / $szam2;
+                    }
+                    break;
             }
-            echo "</ul>";
-        } else {
-            echo "<p>Nem jelöltél meg épületet.</p>";
-        }
 
-        echo "<h3>Kerekesszékes hozzáférés:</h3>";
-        if (isset($_POST['formWheelchair'])) {
-            echo "<p><strong>Igen, kerekesszékes hozzáférés szükséges.</strong></p>";
+            if (!$hiba && $eredmeny !== null) {
+                echo "<p><strong>Eredmény:</strong> $szam1 $muv $szam2 = $eredmeny</p>";
+            }
+            echo "<hr>";
         } else {
-            echo "<p>Nem szükséges kerekesszékes hozzáférés.</p>";
+            echo "<p style='color:red;'>Hiba: Töltsd ki az összes mezőt!</p>";
+            echo "<hr>";
         }
-        echo "<hr>";
     }
     ?>
 
     <form method="POST" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>">
-        <p>Which buildings do you want access to?<br>
-            <input type="checkbox" name="formDoor[]" value="A"> Acorn Building<br>
-            <input type="checkbox" name="formDoor[]" value="B"> Brown Hall<br>
-            <input type="checkbox" name="formDoor[]" value="C"> Carnegie Complex<br>
-            <input type="checkbox" name="formDoor[]" value="D"> Drake Commons<br>
-            <input type="checkbox" name="formDoor[]" value="E"> Elliot House
-        </p>
-        <p>Do you need wheelchair access?
-            <input type="checkbox" name="formWheelchair" value="Yes">
-        </p>
-        <input type="submit" name="formSubmit" value="Submit">
+        Az első szám: <input type="number" name="szam1" step="any"><br>
+        A második szám: <input type="number" name="szam2" step="any"><br>
+        Műveleti jel:
+        <select name="muv">
+            <option>+</option>
+            <option>-</option>
+            <option>*</option>
+            <option>/</option>
+        </select><br>
+        <input type="submit" name="elkuld" value="Számol">
     </form>
 </body>
 </html>

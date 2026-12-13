@@ -18,7 +18,6 @@
 
 <?php
 
-use csop2\feladat2\Employee;
 
 require_once 'Employee.php';
 require_once 'Manager.php';
